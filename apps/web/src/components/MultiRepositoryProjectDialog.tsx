@@ -63,9 +63,7 @@ export function MultiRepositoryProjectDialog({
   const [busy, setBusy] = useState(false);
   const submitting = useRef(false);
   const handleNewThread = useNewThreadHandler();
-  const createProject = useNewProject(async (projectRef) => {
-    await handleNewThread(projectRef);
-  });
+  const createProject = useNewProject();
   const canCreate = useEnvironmentScope(target.environmentId, AuthOrchestrationOperateScope);
   const access = useFilesystemReadAccess(target.environmentId);
   const requestedPath = getFilesystemBrowsePath(query, target.platform, access.canReadFiles);
@@ -125,12 +123,17 @@ export function MultiRepositoryProjectDialog({
     if (!canSubmit || submitting.current) return;
     submitting.current = true;
     setBusy(true);
-    const created = await createProject({
-      environmentId: target.environmentId,
-      name: title,
-      publishTo: null,
-      trackedFolders: [...selected.values()],
-    });
+    const created = await createProject(
+      {
+        environmentId: target.environmentId,
+        name: title,
+        publishTo: null,
+        trackedFolders: [...selected.values()],
+      },
+      async (projectRef) => {
+        await handleNewThread(projectRef);
+      },
+    );
     submitting.current = false;
     setBusy(false);
     if (created) onClose();

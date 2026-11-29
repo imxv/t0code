@@ -2620,7 +2620,7 @@ export function AboutSettingsPanel() {
                     "This fork has usage analytics off by default. This policy is from the upstream project.",
                   )
                 : gt(
-                    "How we handle your data, including the anonymous usage data {brand} collects.",
+                    "How we handle your data, including the pseudonymous product usage data {brand} collects.",
                     { brand: APP_BASE_NAME },
                   )
           }

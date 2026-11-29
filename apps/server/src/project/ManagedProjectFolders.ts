@@ -4,6 +4,7 @@ import {
   type GitManagerServiceError,
   ProjectId,
   type ProjectCreateNewInput,
+  type ProjectScript,
   type ThreadId,
   VcsProcessSpawnError,
 } from "@t3tools/contracts";
@@ -123,7 +124,9 @@ export class ManagedProjectFolders extends Context.Service<
     }) => Effect.Effect<Option.Option<string>, ScratchFolderError>;
     readonly namedProjectsRoot: string;
     /** Removes failed/cancelled creations' folders only while no project owns them. */
-    readonly createNamedProject: (input: ProjectCreateNewInput) => Effect.Effect<
+    readonly createNamedProject: (
+      input: ProjectCreateNewInput & { readonly scripts?: readonly ProjectScript[] },
+    ) => Effect.Effect<
       {
         readonly projectId: ProjectId;
         readonly workspaceRoot: string;
@@ -496,6 +499,7 @@ const make = Effect.gen(function* () {
         title: input.name,
         workspaceRoot,
         trackedFolders,
+        ...(input.scripts === undefined ? {} : { scripts: input.scripts }),
       })
       .pipe(
         // Re-check ownership before deleting rejected creations; interruption after commit or conflicts can leave an owner.
